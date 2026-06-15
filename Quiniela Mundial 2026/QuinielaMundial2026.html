@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiniela Mundial 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { field: { 950: '#040F08', 900: '#071A0D', 800: '#0D3320', 700: '#0D4A1C', 600: '#1B7A34', 500: '#2E9B4A', 400: '#4CAF50' }, gold: { 900: '#8B6914', 700: '#B8860B', 500: '#D4A017', 300: '#F0C040', 100: '#FFF3CC' } }, fontFamily: { display: ['Oswald', 'sans-serif'], body: ['"Source Sans 3"', 'sans-serif'] } } } }
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #040F08;
+      --card: rgba(13, 74, 28, 0.15);
+      --card-border: rgba(46, 155, 74, 0.2);
+      --gold: #D4A017;
+      --gold-glow: rgba(212, 160, 23, 0.3)
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: #E8F5E9;
+      min-height: 100vh;
+      overflow-x: hidden
+    }
+
+    .font-display {
+      font-family: 'Oswald', sans-serif
+    }
+
+    .field-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(13, 74, 28, 0.4), transparent), radial-gradient(circle at 50% 50%, rgba(30, 120, 50, 0.15), transparent 70%), repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255, 255, 255, 0.02) 59px, rgba(255, 255, 255, 0.02) 60px), repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255, 255, 255, 0.02) 59px, rgba(255, 255, 255, 0.02) 60px), linear-gradient(180deg, #040F08 0%, #071A0D 40%, #0D3320 100%)
+    }
+
+    .field-bg::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.03);
+      pointer-events: none
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+      transition: opacity .5s ease, transform .5s ease;
+      overflow-y: auto
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0)
+    }
+
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 1rem
+    }
+
+    .glass-strong {
+      background: rgba(7, 26, 13, 0.85);
+      border: 1px solid rgba(46, 155, 74, 0.25);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 1rem
+    }
+
+    .bombo {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      position: relative;
+      background: conic-gradient(from 0deg, #0D4A1C, #1B7A34, #0D4A1C, #2E9B4A, #0D4A1C, #1B7A34, #0D4A1C);
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 50px var(--gold-glow), inset 0 0 40px rgba(0, 0, 0, 0.6);
+      animation: bombo-giro 12s linear infinite
+    }
+
+    .bombo.spinning {
+      animation: bombo-spin .4s linear infinite
+    }
+
+    .bombo::before {
+      content: '';
+      position: absolute;
+      inset: 15%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.7), rgba(13, 74, 28, 0.3));
+      border: 2px solid rgba(212, 160, 23, 0.4)
+    }
+
+    .bombo::after {
+      content: 'Q';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: rgba(212, 160, 23, 0.5)
+    }
+
+    @keyframes bombo-giro {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    @keyframes bombo-spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .sorteo-display {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-align: center;
+      min-height: 3.5rem;
+      transition: all .3s
+    }
+
+    .sorteo-display.revealed {
+      animation: reveal-pop .5s ease
+    }
+
+    @keyframes reveal-pop {
+      0% {
+        transform: scale(0.5);
+        opacity: 0
+      }
+
+      60% {
+        transform: scale(1.15)
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    .equipo-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: .75rem;
+      padding: .6rem .8rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      transition: all .3s;
+      animation: card-in .4s ease backwards
+    }
+
+    .equipo-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px)
+    }
+
+    .equipo-card.card-apuesta {
+      border-color: rgba(212, 160, 23, 0.25);
+      background: rgba(212, 160, 23, 0.04)
+    }
+
+    @keyframes card-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95)
+      }
+    }
+
+    .conf-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .badge-apuesta {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      font-size: .6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: .15rem .45rem;
+      border-radius: .3rem;
+      background: rgba(212, 160, 23, 0.15);
+      color: #F0C040;
+      border: 1px solid rgba(212, 160, 23, 0.3);
+      white-space: nowrap
+    }
+
+    .badge-gratis {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      font-size: .6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: .15rem .45rem;
+      border-radius: .3rem;
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #B8860B, #D4A017, #F0C040);
+      color: #040F08;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      border: none;
+      border-radius: .75rem;
+      padding: .75rem 2rem;
+      cursor: pointer;
+      transition: all .25s;
+      box-shadow: 0 4px 20px rgba(212, 160, 23, 0.3)
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px rgba(212, 160, 23, 0.5)
+    }
+
+    .btn-gold:active {
+      transform: translateY(0)
+    }
+
+    .btn-gold:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #4CAF50;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      border: 2px solid rgba(76, 175, 80, 0.4);
+      border-radius: .75rem;
+      padding: .7rem 2rem;
+      cursor: pointer;
+      transition: all .25s
+    }
+
+    .btn-outline:hover {
+      background: rgba(76, 175, 80, 0.1);
+      border-color: #4CAF50
+    }
+
+    .input-field {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: .75rem;
+      padding: .75rem 1rem;
+      color: #E8F5E9;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 1rem;
+      width: 100%;
+      transition: all .25s;
+      outline: none
+    }
+
+    .input-field:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.15)
+    }
+
+    .input-field::placeholder {
+      color: rgba(232, 245, 233, 0.3)
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem
+    }
+
+    .toast {
+      padding: .75rem 1.25rem;
+      border-radius: .75rem;
+      font-size: .9rem;
+      font-weight: 600;
+      animation: toast-in .4s ease, toast-out .4s ease 2.6s forwards;
+      max-width: 340px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4)
+    }
+
+    .toast.success {
+      background: rgba(46, 155, 74, 0.9);
+      color: #fff;
+      border: 1px solid rgba(76, 175, 80, 0.5)
+    }
+
+    .toast.error {
+      background: rgba(198, 40, 40, 0.9);
+      color: #fff;
+      border: 1px solid rgba(244, 67, 54, 0.5)
+    }
+
+    .toast.info {
+      background: rgba(13, 74, 28, 0.9);
+      color: #F0C040;
+      border: 1px solid rgba(212, 160, 23, 0.4)
+    }
+
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translateX(40px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    @keyframes toast-out {
+      to {
+        opacity: 0;
+        transform: translateX(40px)
+      }
+    }
+
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #B8860B 0%, #F0C040 40%, #D4A017 70%, #B8860B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(46, 155, 74, 0.3);
+      border-radius: 3px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(46, 155, 74, 0.5)
+    }
+
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all .2s;
+      flex-shrink: 0;
+      position: relative
+    }
+
+    .custom-check:checked {
+      background: var(--gold);
+      border-color: var(--gold)
+    }
+
+    .custom-check:checked::after {
+      content: '\2713';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #040F08;
+      font-size: 14px;
+      font-weight: 700
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #F0C040);
+      border-radius: 2px;
+      transition: width .5s ease
+    }
+
+    @media(max-width:640px) {
+      .bombo {
+        width: 140px;
+        height: 140px
+      }
+
+      .bombo::after {
+        font-size: 2.5rem
+      }
+
+      .sorteo-display {
+        font-size: 1.5rem
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      .bombo,
+      .bombo.spinning {
+        animation: none
+      }
+
+      .equipo-card {
+        animation: none
+      }
+
+      .screen {
+        transition: opacity .2s;
+        transform: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="field-bg" aria-hidden="true"></div>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <section id="screen-landing" class="screen active">
+    <div class="text-center max-w-lg w-full">
+      <div class="mb-6 relative inline-block">
+        <div class="w-20 h-20 rounded-full border-2 border-gold-500 flex items-center justify-center mx-auto"
+          style="box-shadow:0 0 30px var(--gold-glow)">
+          <i class="fas fa-futbol text-3xl text-gold-500"></i>
+        </div>
+      </div>
+      <h1 class="font-display text-5xl sm:text-6xl font-bold text-gold-gradient leading-tight tracking-tight">
+        QUINIELA<br>MUNDIAL 2026</h1>
+      <p class="font-display text-lg sm:text-xl text-field-400 tracking-widest mt-2 uppercase">Estados Unidos &bull;
+        Mexico &bull; Canada</p>
+      <p class="text-sm text-field-400/60 mt-4 max-w-sm mx-auto">Sortea los 48 equipos del Mundial sin repetir. Apuesta
+        opcional con deposito de $50 MXN.</p>
+      <div id="sorteo-activo-banner" class="hidden mt-5 p-3 rounded-lg bg-field-700/40 border border-field-600/30">
+        <p class="text-sm text-gold-300"><i class="fas fa-play-circle mr-1"></i>Tienes un sorteo en progreso: <strong
+            id="sorteo-activo-count">0</strong>/48 equipos sorteados</p>
+      </div>
+      <div class="flex flex-col gap-3 mt-6 max-w-xs mx-auto">
+        <button class="btn-gold text-lg py-3" onclick="iniciarSorteo(false)"><i class="fas fa-shuffle mr-2"></i>Sorteo
+          Gratuito</button>
+        <button class="btn-outline text-base py-3" onclick="iniciarApuesta()"><i class="fas fa-coins mr-2"></i>Apostar
+          $50 MXN</button>
+      </div>
+      <div id="session-info" class="mt-6 hidden">
+        <p class="text-sm text-field-400/60">Sesion activa: <span id="session-name"
+            class="text-gold-300 font-semibold"></span></p>
+        <button class="text-xs text-field-400/40 hover:text-field-400 mt-1 underline" onclick="logout()">Cerrar
+          sesion</button>
+      </div>
+      <button class="text-xs text-field-400/30 hover:text-field-400/60 mt-8 transition"
+        onclick="navegarA('screen-config')" aria-label="Configuracion del organizador"><i
+          class="fas fa-gear mr-1"></i>Configurar cuenta de deposito</button>
+    </div>
+  </section>
+
+  <section id="screen-login" class="screen">
+    <div class="glass-strong p-8 max-w-md w-full">
+      <button class="text-field-400/50 hover:text-field-400 text-sm mb-6 transition"
+        onclick="navegarA('screen-landing')"><i class="fas fa-arrow-left mr-1"></i>Volver</button>
+      <h2 class="font-display text-3xl font-semibold text-gold-gradient mb-1">Iniciar Sesion</h2>
+      <p class="text-sm text-field-400/50 mb-6">Accede para participar en la apuesta</p>
+      <form onsubmit="handleLogin(event)" class="flex flex-col gap-4">
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Correo
+            electronico</label><input type="email" id="login-email" class="input-field" placeholder="tu@correo.com"
+            required></div>
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Contrasena</label><input
+            type="password" id="login-pass" class="input-field" placeholder="Tu contrasena" required minlength="4">
+        </div>
+        <button type="submit" class="btn-gold mt-2 w-full">Entrar</button>
+      </form>
+      <p class="text-sm text-field-400/40 mt-4 text-center">No tienes cuenta? <button
+          class="text-gold-300 hover:text-gold-100 underline" onclick="navegarA('screen-register')">Registrate</button>
+      </p>
+    </div>
+  </section>
+
+  <section id="screen-register" class="screen">
+    <div class="glass-strong p-8 max-w-md w-full">
+      <button class="text-field-400/50 hover:text-field-400 text-sm mb-6 transition"
+        onclick="navegarA('screen-landing')"><i class="fas fa-arrow-left mr-1"></i>Volver</button>
+      <h2 class="font-display text-3xl font-semibold text-gold-gradient mb-1">Crear Cuenta</h2>
+      <p class="text-sm text-field-400/50 mb-6">Registrate para apostar en la quiniela</p>
+      <form onsubmit="handleRegister(event)" class="flex flex-col gap-4">
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Nombre completo</label><input
+            type="text" id="reg-name" class="input-field" placeholder="Tu nombre" required></div>
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Correo
+            electronico</label><input type="email" id="reg-email" class="input-field" placeholder="tu@correo.com"
+            required></div>
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Contrasena</label><input
+            type="password" id="reg-pass" class="input-field" placeholder="Minimo 4 caracteres" required minlength="4">
+        </div>
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Confirmar
+            contrasena</label><input type="password" id="reg-pass2" class="input-field"
+            placeholder="Repite tu contrasena" required minlength="4"></div>
+        <button type="submit" class="btn-gold mt-2 w-full">Crear Cuenta</button>
+      </form>
+      <p class="text-sm text-field-400/40 mt-4 text-center">Ya tienes cuenta? <button
+          class="text-gold-300 hover:text-gold-100 underline" onclick="navegarA('screen-login')">Inicia sesion</button>
+      </p>
+    </div>
+  </section>
+
+  <section id="screen-config" class="screen">
+    <div class="glass-strong p-8 max-w-md w-full">
+      <button class="text-field-400/50 hover:text-field-400 text-sm mb-6 transition"
+        onclick="navegarA('screen-landing')"><i class="fas fa-arrow-left mr-1"></i>Volver</button>
+      <h2 class="font-display text-3xl font-semibold text-gold-gradient mb-1">Configurar Deposito</h2>
+      <p class="text-sm text-field-400/50 mb-6">Datos bancarios que veran los participantes al apostar</p>
+      <form onsubmit="handleSaveConfig(event)" class="flex flex-col gap-4">
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">CLABE (18
+            digitos)</label><input type="text" id="cfg-clabe" class="input-field" placeholder="000000000000000000"
+            maxlength="18" pattern="[0-9]{18}"></div>
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Banco</label><input
+            type="text" id="cfg-banco" class="input-field" placeholder="Ej: BBVA, Banorte, etc."></div>
+        <div><label class="text-xs text-field-400/60 uppercase tracking-wider mb-1 block">Titular de la
+            cuenta</label><input type="text" id="cfg-titular" class="input-field" placeholder="Nombre del titular">
+        </div>
+        <button type="submit" class="btn-gold mt-2 w-full">Guardar Datos</button>
+      </form>
+      <div id="config-saved-msg"
+        class="hidden mt-4 p-3 rounded-lg bg-field-700/30 border border-field-600/30 text-sm text-field-400"><i
+          class="fas fa-check-circle text-green-400 mr-1"></i> Datos guardados correctamente</div>
+    </div>
+  </section>
+
+  <section id="screen-deposito" class="screen">
+    <div class="glass-strong p-8 max-w-md w-full">
+      <button class="text-field-400/50 hover:text-field-400 text-sm mb-6 transition"
+        onclick="navegarA('screen-landing')"><i class="fas fa-arrow-left mr-1"></i>Cancelar</button>
+      <div class="text-center mb-6">
+        <div
+          class="w-16 h-16 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center mx-auto mb-3">
+          <i class="fas fa-building-columns text-2xl text-gold-500"></i>
+        </div>
+        <h2 class="font-display text-3xl font-semibold text-gold-gradient mb-1">Deposito Requerido</h2>
+        <p class="text-sm text-field-400/50">Realiza la transferencia para continuar</p>
+      </div>
+      <div class="bg-field-800/50 rounded-xl p-5 border border-field-600/20 mb-5">
+        <p class="text-xs text-field-400/50 uppercase tracking-wider mb-3">Datos para transferencia</p>
+        <div class="space-y-3">
+          <div class="flex justify-between items-center"><span class="text-sm text-field-400/60">Monto</span><span
+              class="font-display text-xl text-gold-300 font-semibold">$50.00 MXN</span></div>
+          <div class="flex justify-between items-center"><span class="text-sm text-field-400/60">Banco</span><span
+              class="text-sm font-semibold" id="dep-banco">No configurado</span></div>
+          <div class="flex justify-between items-start"><span class="text-sm text-field-400/60">CLABE</span><span
+              class="text-sm font-mono font-semibold text-gold-300" id="dep-clabe">No configurada</span></div>
+          <div class="flex justify-between items-start"><span class="text-sm text-field-400/60">Titular</span><span
+              class="text-sm font-semibold text-right max-w-[200px]" id="dep-titular">No configurado</span></div>
+          <div class="flex justify-between items-start pt-2 border-t border-field-600/20"><span
+              class="text-sm text-field-400/60">Referencia</span><span class="text-xs font-mono text-field-400/80"
+              id="dep-ref">Q2026-</span></div>
+        </div>
+      </div>
+      <label class="flex items-start gap-3 cursor-pointer mb-5 p-3 rounded-lg hover:bg-field-800/30 transition">
+        <input type="checkbox" id="deposito-confirm" class="custom-check mt-0.5" onchange="toggleDepositoBtn()">
+        <span class="text-sm text-field-400/70">Confirmo haber realizado la transferencia de <strong
+            class="text-gold-300">$50.00 MXN</strong> a la cuenta indicada.</span>
+      </label>
+      <button id="btn-continuar-dep" class="btn-gold w-full" disabled onclick="iniciarSorteo(true)">Continuar al
+        Sorteo</button>
+      <p class="text-xs text-field-400/30 mt-3 text-center">El organizador verificara tu deposito</p>
+    </div>
+  </section>
+
+  <section id="screen-sorteo" class="screen" style="justify-content:flex-start;padding-top:1.5rem">
+    <div class="w-full max-w-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <button class="text-field-400/50 hover:text-field-400 text-sm transition" onclick="confirmarSalir()"><i
+            class="fas fa-arrow-left mr-1"></i>Salir</button>
+        <div class="text-right">
+          <p class="text-xs text-field-400/50">Equipos restantes</p>
+          <p class="font-display text-lg text-gold-300"><span id="restantes-count">48</span> / 48</p>
+        </div>
+      </div>
+      <div class="progress-bar mb-6">
+        <div class="progress-fill" id="sorteo-progress" style="width:0%"></div>
+      </div>
+      <div class="flex flex-col items-center mb-6">
+        <div class="bombo mb-5" id="bombo-el"></div>
+        <div class="sorteo-display mb-2" id="sorteo-display">Presiona sortear</div>
+        <div class="text-xs text-field-400/40 mb-4" id="sorteo-conf"></div>
+      </div>
+      <div class="glass p-4 mb-6">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="participante-input" class="input-field flex-1"
+            placeholder="Nombre del participante (opcional)">
+          <button id="btn-sortear" class="btn-gold whitespace-nowrap" onclick="sortearEquipo()"><i
+              class="fas fa-shuffle mr-1"></i>Sortear</button>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button class="btn-outline text-xs py-2 px-4 flex-1" onclick="sortearTodos()"><i
+              class="fas fa-forward mr-1"></i>Sortear Todos</button>
+          <button
+            class="btn-outline text-xs py-2 px-4 flex-1 border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
+            onclick="reiniciarSorteo()"><i class="fas fa-rotate-left mr-1"></i>Reiniciar</button>
+        </div>
+      </div>
+      <div id="badge-apuesta" class="hidden mb-4 p-3 rounded-lg bg-gold-500/10 border border-gold-500/20 text-center">
+        <i class="fas fa-coins text-gold-500 mr-1"></i>
+        <span class="text-sm text-gold-300">Apuesta registrada a nombre de <strong id="apuesta-nombre"></strong></span>
+      </div>
+      <!-- Leyenda de badges -->
+      <div class="flex items-center gap-4 mb-3">
+        <p class="text-xs text-field-400/50 uppercase tracking-wider">Equipos Sorteados</p>
+        <div class="flex items-center gap-3 ml-auto">
+          <span class="flex items-center gap-1"><span class="badge-apuesta"><i class="fas fa-coins"
+                style="font-size:.5rem"></i> Aposto</span></span>
+          <span class="flex items-center gap-1"><span class="badge-gratis">Gratis</span></span>
+        </div>
+      </div>
+      <div id="equipos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <p id="sin-equipos" class="text-sm text-field-400/30 text-center py-6">Aun no se han sorteado equipos</p>
+    </div>
+  </section>
+
+  <div id="modal-salir" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+    style="background:rgba(0,0,0,0.7);backdrop-filter:blur(4px)">
+    <div class="glass-strong p-6 max-w-sm w-full text-center">
+      <i class="fas fa-exclamation-triangle text-3xl text-gold-500 mb-3"></i>
+      <h3 class="font-display text-xl text-gold-gradient mb-2">Salir del Sorteo?</h3>
+      <p class="text-sm text-field-400/60 mb-5">El progreso se guardara automaticamente. Puedes continuar despues.</p>
+      <div class="flex gap-3">
+        <button class="btn-outline flex-1 text-sm py-2" onclick="cerrarModal('modal-salir')">Cancelar</button>
+        <button class="btn-gold flex-1 text-sm py-2" onclick="salirSorteo()">Salir y Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-reiniciar" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+    style="background:rgba(0,0,0,0.7);backdrop-filter:blur(4px)">
+    <div class="glass-strong p-6 max-w-sm w-full text-center">
+      <i class="fas fa-rotate-left text-3xl text-gold-500 mb-3"></i>
+      <h3 class="font-display text-xl text-gold-gradient mb-2">Sorteo en Progreso</h3>
+      <p class="text-sm text-field-400/60 mb-5">Ya tienes <strong id="modal-reiniciar-count"
+          class="text-gold-300">0</strong> equipos sorteados guardados. Quieres continuar donde te quedaste o empezar de
+        nuevo?</p>
+      <div class="flex gap-3">
+        <button
+          class="btn-outline flex-1 text-sm py-2 border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
+          onclick="reiniciarYEmpezar()">Nuevo Sorteo</button>
+        <button class="btn-gold flex-1 text-sm py-2" onclick="continuarSorteo()">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFEDERACIONES = { CONCACAF: { color: '#2196F3', nombre: 'CONCACAF' }, CONMEBOL: { color: '#E53935', nombre: 'CONMEBOL' }, UEFA: { color: '#5C6BC0', nombre: 'UEFA' }, CAF: { color: '#FFB300', nombre: 'CAF' }, AFC: { color: '#EF5350', nombre: 'AFC' }, OFC: { color: '#26A69A', nombre: 'OFC' } };
+    const EQUIPOS_MUNDIAL = [
+      // CONCACAF
+      { nombre: 'Mexico', bandera: '\u{1F1F2}\u{1F1FD}', conf: 'CONCACAF' },
+      { nombre: 'Estados Unidos', bandera: '\u{1F1FA}\u{1F1F8}', conf: 'CONCACAF' },
+      { nombre: 'Canada', bandera: '\u{1F1E8}\u{1F1E6}', conf: 'CONCACAF' },
+      { nombre: 'Panama', bandera: '\u{1F1F5}\u{1F1E6}', conf: 'CONCACAF' },
+      { nombre: 'Haití', bandera: '\u{1F1ED}\u{1F1F9}', conf: 'CONCACAF' }, // Added
+      { nombre: 'Curazao', bandera: '\u{1F1E8}\u{1F1FC}', conf: 'CONCACAF' }, // Added
+
+      // CONMEBOL
+      { nombre: 'Argentina', bandera: '\u{1F1E6}\u{1F1F7}', conf: 'CONMEBOL' },
+      { nombre: 'Brasil', bandera: '\u{1F1E7}\u{1F1F7}', conf: 'CONMEBOL' },
+      { nombre: 'Colombia', bandera: '\u{1F1E8}\u{1F1F4}', conf: 'CONMEBOL' },
+      { nombre: 'Uruguay', bandera: '\u{1F1FA}\u{1F1FE}', conf: 'CONMEBOL' },
+      { nombre: 'Ecuador', bandera: '\u{1F1EA}\u{1F1E8}', conf: 'CONMEBOL' },
+      { nombre: 'Paraguay', bandera: '\u{1F1F5}\u{1F1FE}', conf: 'CONMEBOL' }, // Added
+
+      // UEFA
+      { nombre: 'Espana', bandera: '\u{1F1EA}\u{1F1F8}', conf: 'UEFA' },
+      { nombre: 'Francia', bandera: '\u{1F1EB}\u{1F1F7}', conf: 'UEFA' },
+      { nombre: 'Inglaterra', bandera: '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}', conf: 'UEFA' },
+      { nombre: 'Alemania', bandera: '\u{1F1E9}\u{1F1EA}', conf: 'UEFA' },
+      { nombre: 'Portugal', bandera: '\u{1F1F5}\u{1F1F9}', conf: 'UEFA' },
+      { nombre: 'Belgica', bandera: '\u{1F1E7}\u{1F1EA}', conf: 'UEFA' },
+      { nombre: 'Paises Bajos', bandera: '\u{1F1F3}\u{1F1F1}', conf: 'UEFA' },
+      { nombre: 'Croacia', bandera: '\u{1F1ED}\u{1F1F7}', conf: 'UEFA' },
+      { nombre: 'Suiza', bandera: '\u{1F1E8}\u{1F1ED}', conf: 'UEFA' },
+      { nombre: 'Austria', bandera: '\u{1F1E6}\u{1F1F9}', conf: 'UEFA' },
+      { nombre: 'Turquia', bandera: '\u{1F1F9}\u{1F1F7}', conf: 'UEFA' },
+      { nombre: 'Escocia', bandera: '\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}', conf: 'UEFA' },
+      { nombre: 'Chequia', bandera: '\u{1F1E8}\u{1F1FF}', conf: 'UEFA' }, // Added
+      { nombre: 'Bosnia', bandera: '\u{1F1E7}\u{1F1E6}', conf: 'UEFA' }, // Added
+      { nombre: 'Suecia', bandera: '\u{1F1F8}\u{1F1EA}', conf: 'UEFA' }, // Added
+      { nombre: 'Noruega', bandera: '\u{1F1F3}\u{1F1F4}', conf: 'UEFA' }, // Added
+
+      // CAF
+      { nombre: 'Senegal', bandera: '\u{1F1F8}\u{1F1F3}', conf: 'CAF' },
+      { nombre: 'Marruecos', bandera: '\u{1F1F2}\u{1F1E6}', conf: 'CAF' },
+      { nombre: 'Ghana', bandera: '\u{1F1EC}\u{1F1ED}', conf: 'CAF' },
+      { nombre: 'Argelia', bandera: '\u{1F1E9}\u{1F1FF}', conf: 'CAF' },
+      { nombre: 'Egipto', bandera: '\u{1F1EA}\u{1F1EC}', conf: 'CAF' },
+      { nombre: 'Tunez', bandera: '\u{1F1F9}\u{1F1F3}', conf: 'CAF' },
+      { nombre: 'Costa de Marfil', bandera: '\u{1F1E8}\u{1F1EE}', conf: 'CAF' },
+      { nombre: 'Sudáfrica', bandera: '\u{1F1FF}\u{1F1E6}', conf: 'CAF' }, // Added
+      { nombre: 'Cabo Verde', bandera: '\u{1F1E8}\u{1F1FB}', conf: 'CAF' }, // Added
+      { nombre: 'RD Congo', bandera: '\u{1F1E8}\u{1F1E9}', conf: 'CAF' }, // Added
+
+      // AFC
+      { nombre: 'Japon', bandera: '\u{1F1EF}\u{1F1F5}', conf: 'AFC' },
+      { nombre: 'Corea del Sur', bandera: '\u{1F1F0}\u{1F1F7}', conf: 'AFC' },
+      { nombre: 'Iran', bandera: '\u{1F1EE}\u{1F1F7}', conf: 'AFC' },
+      { nombre: 'Arabia Saudita', bandera: '\u{1F1F8}\u{1F1E6}', conf: 'AFC' },
+      { nombre: 'Australia', bandera: '\u{1F1E6}\u{1F1FA}', conf: 'AFC' },
+      { nombre: 'Catar', bandera: '\u{1F1F6}\u{1F1E6}', conf: 'AFC' },
+      { nombre: 'Uzbekistan', bandera: '\u{1F1FA}\u{1F1FF}', conf: 'AFC' },
+      { nombre: 'Irak', bandera: '\u{1F1EE}\u{1F1F6}', conf: 'AFC' }, // Added
+      { nombre: 'Jordania', bandera: '\u{1F1EF}\u{1F1F4}', conf: 'AFC' }, // Added
+
+      // OFC
+      { nombre: 'Nueva Zelanda', bandera: '\u{1F1F3}\u{1F1FF}', conf: 'OFC' }
+    ];
+
+    let state = { currentUser: null, isApuesta: false, equiposRestantes: [], equiposSorteados: [], sorteando: false, config: { clabe: '4152314442836485', banco: 'BBVA', titular: 'Xavier S.' } };
+    let _pendingApuesta = false;
+
+    /* ===== REGISTRO DE APOSTADORES ===== */
+    function getApostadores() { try { return JSON.parse(localStorage.getItem('quiniela_apostadores') || '[]') } catch (e) { return [] } }
+    function addApostador(nombre) { const l = getApostadores(); if (!l.find(a => a.toLowerCase() === nombre.toLowerCase())) { l.push(nombre); localStorage.setItem('quiniela_apostadores', JSON.stringify(l)) } }
+    function esApostador(nombre) { return getApostadores().some(a => a.toLowerCase() === nombre.toLowerCase()) }
+
+    /* ===== PERSISTENCIA SORTEO ===== */
+    function saveSorteoState() { localStorage.setItem('quiniela_sorteo', JSON.stringify({ equiposRestantes: state.equiposRestantes, equiposSorteados: state.equiposSorteados, isApuesta: state.isApuesta })) }
+    function loadSorteoState() { try { const r = localStorage.getItem('quiniela_sorteo'); return r ? JSON.parse(r) : null } catch (e) { return null } }
+    function clearSorteoState() { localStorage.removeItem('quiniela_sorteo') }
+    function actualizarBannerLanding() { const b = document.getElementById('sorteo-activo-banner'), s = loadSorteoState(); if (s && s.equiposSorteados && s.equiposSorteados.length > 0 && s.equiposRestantes.length > 0) { b.classList.remove('hidden'); document.getElementById('sorteo-activo-count').textContent = s.equiposSorteados.length } else { b.classList.add('hidden') } }
+
+    /* ===== PERSISTENCIA USUARIOS ===== */
+    function loadUsers() { return JSON.parse(localStorage.getItem('quiniela_users') || '[]') }
+    function saveUsers(u) { localStorage.setItem('quiniela_users', JSON.stringify(u)) }
+    function loadSession() { const s = localStorage.getItem('quiniela_session'); if (s) { state.currentUser = JSON.parse(s); return true } return false }
+    function saveSession() { if (state.currentUser) localStorage.setItem('quiniela_session', JSON.stringify(state.currentUser)); else localStorage.removeItem('quiniela_session') }
+    function loadConfig() { const c = localStorage.getItem('quiniela_config'); if (c) state.config = JSON.parse(c) }
+    function saveConfig() { localStorage.setItem('quiniela_config', JSON.stringify(state.config)) }
+
+    /* ===== NAVEGACION ===== */
+    function navegarA(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); const t = document.getElementById(id); if (t) requestAnimationFrame(() => t.classList.add('active')); if (id === 'screen-landing') actualizarLanding(); if (id === 'screen-config') llenarConfigForm(); if (id === 'screen-deposito') llenarDepositoDatos() }
+
+    /* ===== TOASTS ===== */
+    function mostrarToast(m, t = 'info') { const c = document.getElementById('toast-container'), d = document.createElement('div'); d.className = 'toast ' + t; d.innerHTML = '<i class="fas fa-' + (t === 'success' ? 'check-circle' : t === 'error' ? 'times-circle' : 'info-circle') + ' mr-2"></i>' + m; c.appendChild(d); setTimeout(() => { if (d.parentNode) d.remove() }, 3200) }
+
+    /* ===== MODALES ===== */
+    function cerrarModal(id) { const m = document.getElementById(id); m.style.display = 'none'; m.classList.add('hidden') }
+    function abrirModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.style.display = 'flex' }
+
+    /* ===== AUTH ===== */
+    function handleRegister(e) { e.preventDefault(); const n = document.getElementById('reg-name').value.trim(), em = document.getElementById('reg-email').value.trim().toLowerCase(), p = document.getElementById('reg-pass').value, p2 = document.getElementById('reg-pass2').value; if (p !== p2) { mostrarToast('Las contrasenas no coinciden', 'error'); return } if (p.length < 4) { mostrarToast('Minimo 4 caracteres', 'error'); return } const u = loadUsers(); if (u.find(x => x.email === em)) { mostrarToast('Correo ya registrado', 'error'); return } u.push({ nombre: n, email: em, password: p }); saveUsers(u); state.currentUser = { nombre: n, email: em }; saveSession(); mostrarToast('Bienvenido/a, ' + n + '!', 'success'); navegarA('screen-deposito'); e.target.reset() }
+    function handleLogin(e) { e.preventDefault(); const em = document.getElementById('login-email').value.trim().toLowerCase(), p = document.getElementById('login-pass').value, u = loadUsers(), user = u.find(x => x.email === em && x.password === p); if (!user) { mostrarToast('Correo o contrasena incorrectos', 'error'); return } state.currentUser = { nombre: user.nombre, email: user.email }; saveSession(); mostrarToast('Hola de nuevo, ' + user.nombre + '!', 'success'); navegarA('screen-deposito'); e.target.reset() }
+    function logout() { state.currentUser = null; saveSession(); actualizarLanding(); mostrarToast('Sesion cerrada', 'info') }
+    function actualizarLanding() { const i = document.getElementById('session-info'); if (state.currentUser) { i.classList.remove('hidden'); document.getElementById('session-name').textContent = state.currentUser.nombre } else { i.classList.add('hidden') } actualizarBannerLanding() }
+
+    /* ===== CONFIG ===== */
+    function llenarConfigForm() { document.getElementById('cfg-clabe').value = state.config.clabe; document.getElementById('cfg-banco').value = state.config.banco; document.getElementById('cfg-titular').value = state.config.titular; document.getElementById('config-saved-msg').classList.add('hidden') }
+    function handleSaveConfig(e) { e.preventDefault(); const c = document.getElementById('cfg-clabe').value.replace(/\s/g, ''), b = document.getElementById('cfg-banco').value.trim(), t = document.getElementById('cfg-titular').value.trim(); if (c && c.length !== 18) { mostrarToast('CLABE debe tener 18 digitos', 'error'); return } if (!b || !t) { mostrarToast('Completa todos los campos', 'error'); return } state.config = { clabe: c, banco: b, titular: t }; saveConfig(); document.getElementById('config-saved-msg').classList.remove('hidden'); mostrarToast('Datos bancarios guardados', 'success') }
+
+    /* ===== APUESTA ===== */
+    function iniciarApuesta() { if (!state.currentUser) { navegarA('screen-login'); mostrarToast('Inicia sesion para apostar', 'info'); return } navegarA('screen-deposito') }
+    function llenarDepositoDatos() { const f = state.config.clabe ? state.config.clabe.replace(/(.{4})/g, '$1 ').trim() : 'No configurada'; document.getElementById('dep-banco').textContent = state.config.banco || 'No configurado'; document.getElementById('dep-clabe').textContent = f; document.getElementById('dep-titular').textContent = state.config.titular || 'No configurado'; document.getElementById('dep-ref').textContent = 'Q2026-' + (state.currentUser ? state.currentUser.nombre.substring(0, 8).toUpperCase().replace(/\s/g, '') : 'ANON'); document.getElementById('deposito-confirm').checked = false; toggleDepositoBtn() }
+    function toggleDepositoBtn() { document.getElementById('btn-continuar-dep').disabled = !document.getElementById('deposito-confirm').checked }
+
+    /* ===== SORTEO ===== */
+    function iniciarSorteo(conApuesta) { _pendingApuesta = conApuesta; const s = loadSorteoState(); if (s && s.equiposSorteados && s.equiposSorteados.length > 0 && s.equiposRestantes.length > 0) { document.getElementById('modal-reiniciar-count').textContent = s.equiposSorteados.length; abrirModal('modal-reiniciar'); return } if (s && s.equiposRestantes && s.equiposRestantes.length === 0) clearSorteoState(); doIniciarSorteo(conApuesta) }
+    function continuarSorteo() { cerrarModal('modal-reiniciar'); restaurarSorteo(_pendingApuesta) }
+    function reiniciarYEmpezar() { cerrarModal('modal-reiniciar'); clearSorteoState(); doIniciarSorteo(_pendingApuesta) }
+
+    function doIniciarSorteo(conApuesta) {
+      state.isApuesta = conApuesta;
+      // Registrar como apostador si viene del flujo de apuesta
+      if (conApuesta && state.currentUser) { addApostador(state.currentUser.nombre) }
+      state.equiposRestantes = [...EQUIPOS_MUNDIAL];
+      for (let i = state.equiposRestantes.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[state.equiposRestantes[i], state.equiposRestantes[j]] = [state.equiposRestantes[j], state.equiposRestantes[i]] }
+      state.equiposSorteados = []; state.sorteando = false; prepararPantallaSorteo(); saveSorteoState(); navegarA('screen-sorteo')
+    }
+
+    function restaurarSorteo(conApuesta) { const s = loadSorteoState(); if (!s) { doIniciarSorteo(conApuesta); return } state.isApuesta = conApuesta !== undefined ? conApuesta : (s.isApuesta || false); if (state.isApuesta && state.currentUser) addApostador(state.currentUser.nombre); state.equiposRestantes = s.equiposRestantes || []; state.equiposSorteados = s.equiposSorteados || []; state.sorteando = false; prepararPantallaSorteo(); const g = document.getElementById('equipos-grid'); g.innerHTML = ''; if (state.equiposSorteados.length > 0) { document.getElementById('sin-equipos').classList.add('hidden'); state.equiposSorteados.forEach(item => agregarEquipoCard(item.equipo, item.participante, item.numero, false)); const u = state.equiposSorteados[state.equiposSorteados.length - 1], d = document.getElementById('sorteo-display'); d.textContent = u.equipo.bandera + ' ' + u.equipo.nombre; d.classList.remove('revealed'); void d.offsetWidth; d.classList.add('revealed'); document.getElementById('sorteo-conf').innerHTML = '<span class="conf-dot" style="background:' + CONFEDERACIONES[u.equipo.conf].color + '"></span> ' + CONFEDERACIONES[u.equipo.conf].nombre } if (state.equiposRestantes.length === 0) document.getElementById('btn-sortear').disabled = true; navegarA('screen-sorteo'); mostrarToast('Sorteo restaurado: ' + state.equiposSorteados.length + '/48 equipos', 'info') }
+
+    function prepararPantallaSorteo() { document.getElementById('equipos-grid').innerHTML = ''; document.getElementById('sin-equipos').classList.remove('hidden'); document.getElementById('sorteo-display').textContent = state.equiposSorteados.length > 0 ? '' : 'Presiona sortear'; document.getElementById('sorteo-display').classList.remove('revealed'); document.getElementById('sorteo-conf').textContent = ''; document.getElementById('restantes-count').textContent = state.equiposRestantes.length; document.getElementById('sorteo-progress').style.width = ((48 - state.equiposRestantes.length) / 48 * 100) + '%'; document.getElementById('participante-input').value = ''; document.getElementById('btn-sortear').disabled = state.equiposRestantes.length === 0; const b = document.getElementById('badge-apuesta'); if (state.isApuesta && state.currentUser) { b.classList.remove('hidden'); document.getElementById('apuesta-nombre').textContent = state.currentUser.nombre } else b.classList.add('hidden') }
+
+    function sortearEquipo() { if (state.sorteando || state.equiposRestantes.length === 0) return; state.sorteando = true; document.getElementById('btn-sortear').disabled = true; const bombo = document.getElementById('bombo-el'), display = document.getElementById('sorteo-display'), confD = document.getElementById('sorteo-conf'); bombo.classList.add('spinning'); display.classList.remove('revealed'); confD.textContent = ''; const eqFinal = state.equiposRestantes.pop(); saveSorteoState(); let vel = 50, it = 0, total = 18 + Math.floor(Math.random() * 8); function tick() { const pool = state.equiposRestantes.length > 0 ? state.equiposRestantes : EQUIPOS_MUNDIAL, r = pool[Math.floor(Math.random() * pool.length)]; display.textContent = r.bandera + ' ' + r.nombre; it++; if (it >= total) { bombo.classList.remove('spinning'); display.textContent = eqFinal.bandera + ' ' + eqFinal.nombre; display.classList.add('revealed'); confD.innerHTML = '<span class="conf-dot" style="background:' + CONFEDERACIONES[eqFinal.conf].color + '"></span> ' + CONFEDERACIONES[eqFinal.conf].nombre; const part = document.getElementById('participante-input').value.trim() || (state.currentUser ? state.currentUser.nombre : 'Anonimo'); state.equiposSorteados.push({ equipo: eqFinal, participante: part, numero: state.equiposSorteados.length + 1 }); agregarEquipoCard(eqFinal, part, state.equiposSorteados.length); document.getElementById('sin-equipos').classList.add('hidden'); document.getElementById('restantes-count').textContent = state.equiposRestantes.length; document.getElementById('sorteo-progress').style.width = ((48 - state.equiposRestantes.length) / 48 * 100) + '%'; document.getElementById('participante-input').value = ''; saveSorteoState(); actualizarBannerLanding(); if (state.equiposRestantes.length === 0) { mostrarToast('Todos los equipos han sido sorteados!', 'success'); document.getElementById('btn-sortear').disabled = true } else document.getElementById('btn-sortear').disabled = false; state.sorteando = false; return } vel += it * 4; setTimeout(tick, vel) } tick() }
+
+    function sortearTodos() { if (state.sorteando) return; if (state.equiposRestantes.length === 0) { mostrarToast('Ya se sortearon todos los equipos', 'info'); return } state.sorteando = true; document.getElementById('btn-sortear').disabled = true; const part = document.getElementById('participante-input').value.trim() || (state.currentUser ? state.currentUser.nombre : 'Anonimo'); let d = 0; while (state.equiposRestantes.length > 0) { const eq = state.equiposRestantes.pop(), n = state.equiposSorteados.length + 1; state.equiposSorteados.push({ equipo: eq, participante: part, numero: n }); ((e, p, num, dl) => { setTimeout(() => { agregarEquipoCard(e, p, num); document.getElementById('sin-equipos').classList.add('hidden'); document.getElementById('restantes-count').textContent = state.equiposRestantes.length; document.getElementById('sorteo-progress').style.width = ((48 - state.equiposRestantes.length) / 48 * 100) + '%'; const dp = document.getElementById('sorteo-display'); dp.textContent = e.bandera + ' ' + e.nombre; dp.classList.remove('revealed'); void dp.offsetWidth; dp.classList.add('revealed'); document.getElementById('sorteo-conf').innerHTML = '<span class="conf-dot" style="background:' + CONFEDERACIONES[e.conf].color + '"></span> ' + CONFEDERACIONES[e.conf].nombre; if (state.equiposRestantes.length === 0) { state.sorteando = false; mostrarToast('Todos los equipos han sido sorteados!', 'success') } }, dl) })(eq, part, n, d); d += 80 } saveSorteoState(); actualizarBannerLanding() }
+
+    function agregarEquipoCard(eq, part, num, animar = true) { const g = document.getElementById('equipos-grid'), c = document.createElement('div'); c.className = 'equipo-card'; if (!animar) c.style.animation = 'none'; const cc = CONFEDERACIONES[eq.conf].color; const aposto = esApostador(part); if (aposto) c.classList.add('card-apuesta'); c.innerHTML = '<span class="text-2xl">' + eq.bandera + '</span><div class="flex-1 min-w-0"><p class="font-display text-sm font-medium text-white/90 truncate">' + eq.nombre + '</p><div class="flex items-center gap-2 mt-0.5"><p class="text-xs text-field-400/50 truncate">' + part + '</p>' + (aposto ? '<span class="badge-apuesta"><i class="fas fa-coins" style="font-size:.5rem"></i> Aposto</span>' : '<span class="badge-gratis">Gratis</span>') + '</div></div><div class="flex flex-col items-end gap-1"><span class="text-xs font-mono text-field-400/40">#' + num + '</span><span class="conf-dot" style="background:' + cc + '" title="' + CONFEDERACIONES[eq.conf].nombre + '"></span></div>'; g.appendChild(c); if (animar) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
+
+    function reiniciarSorteo() { if (state.equiposSorteados.length === 0) return; _pendingApuesta = state.isApuesta; document.getElementById('modal-reiniciar-count').textContent = state.equiposSorteados.length; abrirModal('modal-reiniciar') }
+    function confirmarSalir() { abrirModal('modal-salir') }
+    function salirSorteo() { cerrarModal('modal-salir'); state.sorteando = false; navegarA('screen-landing') }
+
+    /* ===== PARTICULAS ===== */
+    function initParticles() { const cv = document.getElementById('particles-canvas'), cx = cv.getContext('2d'); let w, h, ps = []; function rz() { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight } rz(); window.addEventListener('resize', rz); const n = Math.min(60, Math.floor(w * h / 20000)); for (let i = 0; i < n; i++)ps.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3 - .15, r: Math.random() * 2 + .5, a: Math.random() * .3 + .05, c: Math.random() > .7 ? '#D4A017' : '#2E9B4A' }); if (window.matchMedia('(prefers-reduced-motion:reduce)').matches) return; function dr() { cx.clearRect(0, 0, w, h); for (const p of ps) { p.x += p.vx; p.y += p.vy; if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10; if (p.y < -10) p.y = h + 10; if (p.y > h + 10) p.y = -10; cx.beginPath(); cx.arc(p.x, p.y, Math.max(.5, p.r), 0, Math.PI * 2); cx.fillStyle = p.c; cx.globalAlpha = p.a; cx.fill() } cx.globalAlpha = 1; requestAnimationFrame(dr) } dr() }
+
+    document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('cfg-clabe'); if (c) c.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').substring(0, 18) }) });
+    window.addEventListener('beforeunload', () => { if (state.equiposSorteados.length > 0) saveSorteoState() });
+    (function () { loadSession(); loadConfig(); actualizarLanding(); initParticles() })();
+  </script>
+</body>
+
+</html>
